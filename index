@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק מילים בטבע - האות ע</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            font-size: 1.5em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                border-radius: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .instructions {
+            background: #e6f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-right: 5px solid #1890ff;
+        }
+
+        @media (max-width: 768px) {
+            .instructions {
+                padding: 15px;
+            }
+
+            .instructions h3 {
+                font-size: 1em;
+            }
+
+            .instructions p {
+                font-size: 0.9em;
+            }
+        }
+
+        .instructions h3 {
+            color: #0050b3;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            color: #002766;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+
+        .game-container {
+            position: relative;
+            margin-bottom: 30px;
+            min-height: 650px;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                min-height: 500px;
+            }
+        }
+
+        .words-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+
+        .words-section h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+
+        .words-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .words-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+
+        .game-area {
+            position: relative;
+            height: 650px;
+            width: 100%;
+            background: linear-gradient(to bottom,
+                #87CEEB 0%,
+                #87CEEB 75%,
+                #98D98E 75%,
+                #7CB967 85%,
+                #6BA84F 100%);
+            border-radius: 15px;
+            padding: 40px 20px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                height: 500px;
+                padding: 20px 10px;
+                border-radius: 10px;
+            }
+        }
+
+        .game-area::before {
+            content: '';
+            position: absolute;
+            top: 70%;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.3) 10px,
+                rgba(255,255,255,0.3) 20px
+            );
+        }
+
+        .game-area::after {
+            content: '☀️';
+            position: absolute;
+            top: 8%;
+            left: 15%;
+            font-size: 4em;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .game-area::after {
+                font-size: 3em;
+                left: 10%;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 2em;
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .flower {
+                font-size: 1.5em;
+            }
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .word {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        #treeContainer .word {
+            font-size: 0.85em;
+            padding: 5px 10px;
+        }
+
+        @media (max-width: 768px) {
+            .word {
+                font-size: 1.1em;
+                padding: 12px 15px;
+            }
+
+            #treeContainer .word {
+                font-size: 0.75em;
+                padding: 3px 7px;
+            }
+        }
+
+        .word:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .word.ayin {
+            background: #48bb78;
+            color: white;
+            border-color: #2f855a;
+        }
+
+        .word.trunk {
+            background: #8B4513;
+            color: white;
+            border-color: #654321;
+        }
+
+        .word.not-ayin {
+            background: #fc8181;
+            color: white;
+            border-color: #c53030;
+        }
+
+        .word .ayin-letter {
+            color: #2d3748;
+            font-weight: 900;
+        }
+
+        .word.ayin .ayin-letter {
+            color: #f0fff4;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .word.trunk .ayin-letter {
+            color: #fff8dc;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 5.2em;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .cloud {
+                font-size: 3.5em;
+            }
+        }
+
+        .cloud:nth-child(2) {
+            top: 12%;
+            left: 28%;
+            animation-delay: 1s;
+        }
+
+        .cloud:nth-child(3) {
+            top: 18%;
+            left: 65%;
+            animation-delay: 2s;
+        }
+
+        .cloud:nth-child(4) {
+            top: 8%;
+            right: 8%;
+            animation-delay: 0.5s;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            button {
+                padding: 12px 25px;
+                font-size: 1em;
+                margin: 5px;
+            }
+        }
+
+        button:hover {
+            background: #2b6cb0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.4);
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.2em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .score {
+                font-size: 1em;
+                margin-bottom: 15px;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+        }
+
+        .score span {
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .score-counter {
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .score-counter.hidden {
+            opacity: 0;
+            visibility: hidden;
+            position: absolute;
+        }
+
+        .victory-message {
+            color: #48bb78;
+            font-size: 1.1em;
+            font-weight: bold;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+            line-height: 1.3;
+            text-align: center;
+        }
+
+        .victory-message.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .play-again-button {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .play-again-button.show {
+            opacity: 1;
+            visibility: visible;
+            animation: bounceIn 0.6s ease;
+        }
+
+        .play-again-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(72, 187, 120, 0.6);
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .play-again-button {
+                padding: 10px 18px;
+                font-size: 0.9em;
+            }
+
+            .victory-message {
+                font-size: 0.95em;
+            }
+        }
+
+        .falling-flower {
+            position: absolute;
+            font-size: 2em;
+            animation: fall linear forwards;
+            pointer-events: none;
+            z-index: 2000;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Splash Screen Styles */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .splash-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .splash-content {
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: slideIn 0.6s ease-out;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .splash-content h1 {
+            color: #2d3748;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .splash-content .subtitle {
+            color: #4a5568;
+            font-size: 1.5em;
+            margin-bottom: 40px;
+        }
+
+        .splash-instructions {
+            background: #e6f7ff;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border-right: 5px solid #1890ff;
+            text-align: right;
+        }
+
+        .splash-instructions h3 {
+            color: #0050b3;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .splash-instructions p {
+            color: #002766;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(72, 187, 120, 0.4);
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(72, 187, 120, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .splash-content {
+                padding: 25px;
+            }
+
+            .splash-content h1 {
+                font-size: 2em;
+            }
+
+            .splash-content .subtitle {
+                font-size: 1.2em;
+            }
+
+            .splash-instructions {
+                padding: 20px;
+            }
+
+            .splash-instructions h3 {
+                font-size: 1.1em;
+            }
+
+            .splash-instructions p {
+                font-size: 0.95em;
+            }
+
+            .start-button {
+                padding: 15px 40px;
+                font-size: 1.2em;
+            }
+        }
+
+        .game-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <h1>🌳 משחק מילים בטבע 🌳</h1>
+            <p class="subtitle">גלה את העץ הנסתר!</p>
+
+            <div class="splash-instructions">
+                <h3>📖 הוראות המשחק:</h3>
+                <p>🎯 <strong>מטרה:</strong> מצאו את כל המילים הקשורות לטבע ולצומח שמופיעה בהן האות <strong>ע</strong></p>
+                <p>🖱️ <strong>איך משחקים:</strong> מצאו את כל המילים הקשורות לטבע שבהן מופיעה האות ע</p>
+                <p>🌟 <strong>הפתעה:</strong> כשתמצאו את כל המילים הנכונות - תגלו עץ יפהפה!</p>
+            </div>
+
+            <button class="start-button" onclick="startGame()">🎮 התחלו משחק חדש</button>
+        </div>
+    </div>
+
+    <!-- Game Content -->
+    <div class="container game-content" id="gameContent">
+        <div class="score">
+            <div class="score-counter" id="scoreCounter">נמצאו: <span id="score">0</span> מתוך 13 מילים</div>
+            <div class="victory-message" id="victoryMessage">כל הכבוד!<br>מצאת את כל המילים ויצרת עץ מדהים! 🎉</div>
+            <button class="play-again-button" id="playAgainButton" onclick="resetGameAndHideButton()">🔄 שחק שוב</button>
+        </div>
+
+        <div class="game-container">
+            <div class="game-area" id="gameArea">
+                <div class="cloud">☁️</div>
+                <div class="cloud">☁️</div>
+                <div class="cloud">☁️</div>
+                <div class="flower" style="bottom: 20%; left: 10%;">🌸</div>
+                <div class="flower" style="bottom: 15%; left: 25%; animation-delay: 0.5s;">🌼</div>
+                <div class="flower" style="bottom: 18%; left: 70%; animation-delay: 1s;">🌺</div>
+                <div class="flower" style="bottom: 12%; left: 85%; animation-delay: 1.5s;">🌻</div>
+                <div class="flower" style="bottom: 22%; left: 50%; animation-delay: 2s;">🌷</div>
+                <div class="flower" style="bottom: 8%; left: 60%; animation-delay: 0.8s;">🌸</div>
+                <div class="flower" style="bottom: 16%; left: 38%; animation-delay: 1.2s;">🌼</div>
+                <div id="treeContainer"></div>
+            </div>
+        </div>
+
+        <div class="words-section">
+            <h3>🌱 בחר את המילים הנכונות</h3>
+            <div class="words-grid" id="wordsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // SPA Navigation
+        function startGame() {
+            const splashScreen = document.getElementById('splashScreen');
+            const gameContent = document.getElementById('gameContent');
+
+            splashScreen.classList.add('fade-out');
+
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                gameContent.classList.add('active');
+                initGame();
+            }, 500);
+        }
+
+        const words = [
+            { text: 'גזע', hasAyin: true },
+            { text: 'ענף', hasAyin: true },
+            { text: 'גבעול', hasAyin: true },
+            { text: 'עלה', hasAyin: true },
+            { text: 'עציץ', hasAyin: true },
+            { text: 'יער', hasAyin: true },
+            { text: 'ערוגה', hasAyin: true },
+            { text: 'עשב', hasAyin: true },
+            { text: 'מטע', hasAyin: true },
+            { text: 'מעדר', hasAyin: true },
+            { text: 'זורע', hasAyin: true },
+            { text: 'נוטע', hasAyin: true },
+            { text: 'נטע', hasAyin: true },
+            // מילים מבלבלות
+            { text: 'פרח', hasAyin: false },
+            { text: 'שיח', hasAyin: false },
+            { text: 'שורש', hasAyin: false },
+            { text: 'גינה', hasAyin: false },
+            { text: 'זרד', hasAyin: false },
+            { text: 'קוץ', hasAyin: false },
+            { text: 'פרי', hasAyin: false }
+        ];
+
+        let score = 0;
+        let foundWords = new Set();
+
+        const treePositions = [
+            { top: '74.5%', left: '42%', isTrunk: true },
+            { top: '70.5%', left: '42%', isTrunk: true },
+            { top: '66.5%', left: '42%', isTrunk: true },
+            { top: '62.5%', left: '42%', isTrunk: true },
+            { top: '58.5%', left: '42%', isTrunk: true },
+            { top: '50.5%', left: '42%', isTrunk: false },
+            { top: '46.5%', left: '30%', isTrunk: false },
+            { top: '46.5%', left: '54%', isTrunk: false },
+            { top: '42.5%', left: '24%', isTrunk: false },
+            { top: '42.5%', left: '60%', isTrunk: false },
+            { top: '38.5%', left: '36%', isTrunk: false },
+            { top: '38.5%', left: '48%', isTrunk: false },
+            { top: '34.5%', left: '42%', isTrunk: false }
+        ];
+
+        function highlightAyin(word) {
+            return word.split('').map(letter => {
+                if (letter === 'ע') {
+                    return `<span class="ayin-letter">${letter}</span>`;
+                }
+                return letter;
+            }).join('');
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initGame() {
+            const wordsContainer = document.getElementById('wordsContainer');
+            const treeContainer = document.getElementById('treeContainer');
+            wordsContainer.innerHTML = '';
+            treeContainer.innerHTML = '';
+            score = 0;
+            foundWords.clear();
+            updateScore();
+
+            const shuffledWords = shuffleArray(words);
+
+            shuffledWords.forEach((word, index) => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'word';
+                wordDiv.innerHTML = highlightAyin(word.text);
+                wordDiv.dataset.hasAyin = word.hasAyin;
+                wordDiv.dataset.word = word.text;
+
+                wordDiv.addEventListener('click', () => handleWordClick(wordDiv));
+                wordsContainer.appendChild(wordDiv);
+            });
+        }
+
+        function handleWordClick(wordDiv) {
+            if (wordDiv.classList.contains('ayin') || wordDiv.classList.contains('not-ayin')) {
+                return;
+            }
+
+            const hasAyin = wordDiv.dataset.hasAyin === 'true';
+            const wordText = wordDiv.dataset.word;
+
+            if (hasAyin) {
+                const ayinWords = words.filter(w => w.hasAyin).map(w => w.text);
+                const wordIndex = ayinWords.indexOf(wordText);
+
+                const isTrunk = wordIndex !== -1 && treePositions[wordIndex] && treePositions[wordIndex].isTrunk;
+
+                if (isTrunk) {
+                    wordDiv.classList.add('trunk');
+                } else {
+                    wordDiv.classList.add('ayin');
+                }
+
+                foundWords.add(wordText);
+                score++;
+                updateScore();
+
+                const treeContainer = document.getElementById('treeContainer');
+                const treeWord = document.createElement('div');
+                treeWord.className = isTrunk ? 'word trunk' : 'word ayin';
+                treeWord.innerHTML = highlightAyin(wordText);
+                treeWord.style.position = 'absolute';
+
+                if (wordIndex !== -1 && treePositions[wordIndex]) {
+                    treeWord.style.top = treePositions[wordIndex].top;
+                    treeWord.style.left = treePositions[wordIndex].left;
+                    treeWord.style.zIndex = 100 + score;
+                }
+
+                treeContainer.appendChild(treeWord);
+
+                if (score === 13) {
+                    playVictorySound();
+                    createFlowerShower();
+                    setTimeout(showSuccess, 5000);
+                }
+            } else {
+                wordDiv.classList.add('not-ayin');
+                setTimeout(() => {
+                    wordDiv.classList.remove('not-ayin');
+                }, 1000);
+            }
+        }
+
+        function updateScore() {
+            const scoreElement = document.getElementById('score');
+            const scoreCounter = document.getElementById('scoreCounter');
+            const victoryMessage = document.getElementById('victoryMessage');
+
+            if (score === 13) {
+                scoreCounter.classList.add('hidden');
+                victoryMessage.classList.add('show');
+            } else {
+                scoreElement.textContent = score;
+                scoreCounter.classList.remove('hidden');
+                victoryMessage.classList.remove('show');
+            }
+        }
+
+        function showSuccess() {
+            const playAgainButton = document.getElementById('playAgainButton');
+            playAgainButton.classList.add('show');
+        }
+
+        function resetGameAndHideButton() {
+            const playAgainButton = document.getElementById('playAgainButton');
+            const scoreCounter = document.getElementById('scoreCounter');
+            const victoryMessage = document.getElementById('victoryMessage');
+
+            playAgainButton.classList.remove('show');
+            scoreCounter.classList.remove('hidden');
+            victoryMessage.classList.remove('show');
+
+            resetGame();
+        }
+
+        function playVictorySound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+            const notes = [
+                { freq: 523.25, time: 0, duration: 0.15 },
+                { freq: 659.25, time: 0.15, duration: 0.15 },
+                { freq: 783.99, time: 0.3, duration: 0.15 },
+                { freq: 1046.5, time: 0.45, duration: 0.3 }
+            ];
+
+            notes.forEach(note => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = note.freq;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + note.time);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + note.time + note.duration);
+
+                oscillator.start(audioContext.currentTime + note.time);
+                oscillator.stop(audioContext.currentTime + note.time + note.duration);
+            });
+        }
+
+        function createFlowerShower() {
+            const flowers = ['🌸', '🌼', '🌺', '🌻', '🌷', '🏵️', '💐'];
+            const container = document.body;
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.className = 'falling-flower';
+                    flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                    flower.style.left = Math.random() * 100 + '%';
+                    flower.style.top = '-50px';
+
+                    const duration = 3 + Math.random() * 2;
+                    flower.style.animationDuration = duration + 's';
+
+                    container.appendChild(flower);
+
+                    setTimeout(() => {
+                        flower.remove();
+                    }, duration * 1000);
+                }, i * 100);
+            }
+        }
+
+        function resetGame() {
+            initGame();
+        }
+    </script>
+</body>
+</html>
